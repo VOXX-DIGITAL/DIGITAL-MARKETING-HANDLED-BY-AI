@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createClient as createAdmin } from '@supabase/supabase-js';
-import { encryptToken } from '@/lib/token-crypto';
+import { assertTokenEncryptionKey, encryptToken } from '@/lib/token-crypto';
 
 type MetaError = { code?: number; error_subcode?: number; type?: string };
 function metaErrorDetails(value: { error?: MetaError }) {
@@ -35,7 +35,13 @@ export async function GET(req: Request) {
   if (!appId || !appSecret || !redirectUri || !process.env.TOKEN_ENCRYPTION_KEY || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return Response.json({ error: 'Meta App ID/Secret, redirect URL, token encryption key and Supabase server key must be configured.' }, { status: 503 });
   }
+  try {
+    assertTokenEncryptionKey();
+  } catch {
+    return Response.json({ error: 'TOKEN_ENCRYPTION_KEY is invalid. Set it to base64 encoding of exactly 32 random bytes, then redeploy.' }, { status: 503 });
+  }
 
+  let stage = 'token_exchange';
   try {
     const version = process.env.META_API_VERSION || 'v27.0';
     const exchangeUrl = new URL(`https://graph.facebook.com/${version}/oauth/access_token`);
@@ -56,6 +62,7 @@ export async function GET(req: Request) {
 
     const token = String(tokenData.access_token);
     const api = `https://graph.facebook.com/${version}`;
+    stage = 'business_lookup';
     const meUrl = new URL(`${api}/me`);
     meUrl.searchParams.set('fields', 'client_business_id');
     meUrl.searchParams.set('access_token', token);
@@ -65,6 +72,7 @@ export async function GET(req: Request) {
       return Response.json({ stage: 'business_lookup', error: 'Could not read the connected business portfolio.', ...metaErrorDetails(me) }, { status: 502 });
     }
 
+    stage = 'instagram_account_lookup';
     const accountsUrl = new URL(`${api}/me/assigned_instagram_accounts`);
     accountsUrl.searchParams.set('fields', 'id,username');
     accountsUrl.searchParams.set('access_token', token);
@@ -74,9 +82,11 @@ export async function GET(req: Request) {
       return Response.json({ stage: 'instagram_account_lookup', error: 'No Instagram professional account was shared. Check the selected assets and instagram_basic permission.', ...metaErrorDetails(accountsData) }, { status: 502 });
     }
 
-    const admin = createAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+    stage = 'token_encryption';
     const encryptedToken = encryptToken(token);
     const expiresAt = tokenData.expires_in ? new Date(Date.now() + Number(tokenData.expires_in) * 1000).toISOString() : null;
+    stage = 'supabase_storage';
+    const admin = createAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
     for (const account of accountsData.data) {
       const { error } = await admin.from('instagram_accounts').upsert({
         owner_id: user.id,
@@ -91,10 +101,12 @@ export async function GET(req: Request) {
       if (error) return Response.json({ error: 'Account connected, but secure token storage failed. Check that the latest Supabase migration was applied.' }, { status: 500 });
     }
 
+    stage = 'complete';
     const response = NextResponse.redirect(new URL('/integrations?instagram=connected', url));
     response.cookies.delete('ig_oauth_state');
     return response;
-  } catch {
-    return Response.json({ error: 'Unified Login callback failed before a provider response. Check Vercel function logs and retry.' }, { status: 502 });
+  } catch (error) {
+    console.error('Instagram Unified Login callback failed', { stage, errorName: error instanceof Error ? error.name : 'UnknownError' });
+    return Response.json({ stage, error: 'Instagram connection stopped at this callback stage. Check Vercel environment settings and the matching Meta/Supabase setup.' }, { status: 502 });
   }
 }

@@ -18,7 +18,7 @@
 - [x] Schedule validation and deliberately disabled publishing endpoint.
 - [x] Daily GitHub-triggered draft generation and next-day scheduling (Approval mode, owner/day idempotency, daily AI quota, pause check).
 - [x] Authenticated automation settings endpoint; schedule endpoint persists owner-scoped publishing jobs with duplicate-key protection.
-- [x] Instagram Login code exchange, long-lived token exchange/refresh, encrypted token persistence, owner-gated connect route.
+- [x] Instagram API Unified Login code exchange, encrypted token persistence, owner-gated connect route, and safe callback-stage diagnostics.
 - [x] Due-post publishing worker using official container/status/publish endpoints, emergency pause, approval gate, media requirement and daily limit.
 - [x] Approval action queues the approved scheduled post; integrations page provides a connect action and credential guide.
 - [x] Health check workflow and setup/security/architecture guides.
@@ -27,6 +27,7 @@
 - [ ] Verify Supabase Auth session, owner authorization and database CRUD integration.
 - [ ] Live HTTP smoke tests for built server (local endpoint requests timed out in this environment).
 - [ ] Validate Meta OAuth and publishing against the owner's configured Meta app and eligible test account; no live publish test has been performed.
+- [ ] Deploy the latest OAuth callback diagnostics and verify `TOKEN_ENCRYPTION_KEY` is valid base64 for exactly 32 random bytes.
 - [ ] Add automatic artwork attachment for autopilot mode; publisher currently requires a JPEG asset already attached to the post.
 - [ ] Carousel editor UI and persisted service catalog CRUD.
 - [ ] Visual poster editor, JPEG/PNG conversion, carousel ZIP/export and 15 distinct art-directed templates.
