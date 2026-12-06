@@ -1,7 +1,11 @@
-# Meta / Instagram setup
+# Meta Instagram API with Unified Login
 
-Add the Instagram product to a Meta developer app and configure Business Login with `INSTAGRAM_REDIRECT_URI` as an exact allowed redirect. Add your professional account as an app tester during development and request the access level Meta requires for production. This app requests `instagram_business_basic` and `instagram_business_content_publish`.
+1. In Meta Developers, select **Use cases → Manage messaging and content on Instagram → Customize → API setup with Unified Login**.
+2. Create a configuration. Request only `instagram_basic` and `instagram_content_publish` for this app's current implemented publishing flow. Do not add ad permissions.
+3. Set the redirect URL exactly to `https://YOUR-VERCEL-DOMAIN/api/instagram/callback`. Copy the configuration ID.
+4. Add Vercel variables `META_APP_ID`, `META_APP_SECRET`, `META_LOGIN_CONFIG_ID`, and `INSTAGRAM_REDIRECT_URI`. Also set `TOKEN_ENCRYPTION_KEY` and `SUPABASE_SERVICE_ROLE_KEY`. Redeploy.
+5. Apply both Supabase migrations, then sign in and use Integrations → Connect Instagram. Select the intended Instagram professional account and grant only the requested assets/permissions.
 
-Set `INSTAGRAM_APP_ID` and `INSTAGRAM_APP_SECRET` (or the `META_APP_ID` and `META_APP_SECRET` fallbacks), callback URL, and `TOKEN_ENCRYPTION_KEY` (base64 encoding of 32 random bytes). The server exchanges the one-time code, exchanges and refreshes long-lived tokens, and stores tokens encrypted. The app needs Supabase service-role credentials on the server only.
+Unified Login uses the **Meta App ID and Secret**, Facebook Login for Business configuration ID and `graph.facebook.com`. Do not use separate legacy Instagram App ID/Secret values for this flow. The callback stores the business integration system-user token encrypted and records each shared Instagram account. The publisher currently supports a scheduled, approved JPEG post only. It does not use ads permissions or publish during setup/tests.
 
-For publishing, create the `media` Storage bucket or set `SUPABASE_MEDIA_BUCKET`, and add JPEG assets to content. Meta must be able to fetch the temporary signed media URL during processing. Only approved, scheduled jobs are eligible; the scheduled publishing workflow checks the emergency pause and daily limit. Test with a non-production/test account first. Instagram publishing is subject to Meta permission review, account eligibility, media constraints and rate limits.
+Meta documentation: [Unified Login setup](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/get-started), [authentication](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/authentication).
