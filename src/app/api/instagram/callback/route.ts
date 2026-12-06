@@ -41,13 +41,15 @@ export async function GET(req: Request) {
     const exchangeUrl = new URL(`https://graph.facebook.com/${version}/oauth/access_token`);
     exchangeUrl.searchParams.set('client_id', appId);
     exchangeUrl.searchParams.set('client_secret', appSecret);
+    // Meta may validate this against the redirect_uri used in the authorization request.
+    exchangeUrl.searchParams.set('redirect_uri', redirectUri);
     exchangeUrl.searchParams.set('code', code);
     const exchangeResponse = await fetch(exchangeUrl, { signal: AbortSignal.timeout(20000) });
     const tokenData = await exchangeResponse.json();
     if (!exchangeResponse.ok || !tokenData.access_token) {
       return Response.json({
         stage: 'token_exchange',
-        error: 'Meta rejected the login code. Check that the Meta App ID/Secret belong to this app and start a fresh login.',
+        error: 'Meta rejected the login code. Check that the Meta App ID/Secret belong to this app, and that the redirect URL matches exactly in the login request and token exchange. Start a fresh login.',
         ...metaErrorDetails(tokenData),
       }, { status: 502 });
     }
