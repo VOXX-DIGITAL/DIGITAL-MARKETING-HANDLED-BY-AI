@@ -1,23 +1,33 @@
 # VOXX AI Marketing Engine
 
-Private marketing workspace for VOXX DIGITAL. **Beyond Code. Beyond Ordinary.**
+Private social content and scheduling workspace for VOXX DIGITAL. **Beyond Code. Beyond Ordinary.**
 
-This project includes a responsive dashboard, server-side Groq draft-generation endpoint, owner-scoped Supabase schema, OAuth initiation/state-check scaffold, SVG poster generation endpoint, route foundations and a health-check workflow. The dashboard is explicitly in demo mode and displays sample data only. Instagram publishing, analytics, persistence and full authentication are not active yet; see `PROJECT_STATUS.md`.
+## Features
+
+- Responsive VOXX dashboard, content library, carousel copy builder and SVG poster studio.
+- Supabase Auth session foundation and owner-scoped database migration with row-level security.
+- Server-side Groq draft generation.
+- Daily GitHub Actions draft creation and next-day scheduling in Asia/Kolkata, with approval mode, usage limits and a pause switch.
+- Instagram Login authorization, encrypted long-lived token storage and refresh, plus a due-job publisher for approved JPEG posts.
+
+Live integrations require credentials and provider setup. No account is connected by default, and no live publishing test has been performed. See `PROJECT_STATUS.md` for remaining limitations; publishing currently needs JPEG media attached to each post.
 
 ## Local setup
 
 1. Install Node.js 20 or newer.
-2. In this folder run `npm install`.
-3. Copy `.env.example` to `.env.local` and provide credentials as features are added.
-4. Run `npm run dev` and open http://localhost:3000.
+2. Run `npm install` in this folder.
+3. Copy `.env.example` to `.env.local` and fill in server-side credentials.
+4. Apply `supabase/migrations/0001_core.sql` to your Supabase project.
+5. Run `npm run dev` and open http://localhost:3000.
 
 ## Checks
 
-Run `npm run build` for a production build and `npm run lint` for ESLint.
+- `npm run build`
+- `npm run lint`
 
 ## Deployment
 
-Deploy to a Next.js compatible host such as Vercel after configuring environment variables. Vercel Hobby has restrictions for commercial use; review the provider's current terms before deploying a business tool. Configure Supabase and Meta redirect URLs to match the deployed domain.
+Deploy to a Next.js compatible provider after setting the environment variables and GitHub Actions secrets. Set the exact Meta OAuth redirect URL. GitHub scheduled workflows may be delayed and must exist on the default branch. Review your host's commercial-use terms before deploying a business tool.
 
 ENGINEERED BY VOXX DIGITAL · BUILD · AUTOMATE · SCALE · Beyond Code. Beyond Ordinary.
 GitHub: https://github.com/VOXX-DIGITAL
