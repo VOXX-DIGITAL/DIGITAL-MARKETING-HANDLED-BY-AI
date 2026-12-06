@@ -98,7 +98,12 @@ export async function GET(req: Request) {
         config_id: process.env.META_LOGIN_CONFIG_ID,
         connected_at: new Date().toISOString(),
       }, { onConflict: 'owner_id,ig_user_id' });
-      if (error) return Response.json({ error: 'Account connected, but secure token storage failed. Check that the latest Supabase migration was applied.' }, { status: 500 });
+      if (error) return Response.json({
+        stage: 'supabase_storage',
+        error: 'Meta connected the account, but Supabase could not store it securely.',
+        databaseCode: error.code ?? null,
+        databaseMessage: error.message,
+      }, { status: 500 });
     }
 
     stage = 'complete';
