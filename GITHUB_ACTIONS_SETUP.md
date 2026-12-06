@@ -1,0 +1,3 @@
+# GitHub Actions setup
+
+Enable Actions on the repository and add secrets `APP_URL` (deployed app origin) and `AUTOMATION_SECRET` (same secret configured in the app). `generate-content.yml` calls the protected daily generation endpoint at 08:47 Asia/Kolkata and creates one approval draft scheduled for the following day at 12:00 Asia/Kolkata. The owner must configure Groq, Supabase and `OWNER_USER_ID`, then unpause Approval mode in settings. `publish-content.yml` remains disabled until Meta OAuth and secure token handling are complete. GitHub scheduled runs can be delayed and run only when the workflow is on the default branch.

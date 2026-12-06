@@ -1,0 +1,4 @@
+import { NextResponse, type NextRequest } from 'next/server';
+import { updateSession } from '@/lib/supabase/middleware';
+export async function middleware(request:NextRequest){const response=await updateSession(request);const protectedPath=request.nextUrl.pathname!=='/login'&&!request.nextUrl.pathname.startsWith('/api')&&!request.nextUrl.pathname.startsWith('/_next');if(!protectedPath)return response;if(!process.env.NEXT_PUBLIC_SUPABASE_URL)return response;const {createClient}=await import('@/lib/supabase/server');const supabase=await createClient();const {data}=await supabase.auth.getUser();if(!data.user)return NextResponse.redirect(new URL('/login',request.url));if(process.env.OWNER_USER_ID&&data.user.id!==process.env.OWNER_USER_ID)return new NextResponse('Forbidden',{status:403});return response}
+export const config={matcher:['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)']};

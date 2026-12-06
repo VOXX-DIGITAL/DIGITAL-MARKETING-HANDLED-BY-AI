@@ -1,0 +1,1 @@
+export async function POST(req:Request){if(!process.env.AUTOMATION_SECRET)return Response.json({error:'Automation is not configured.'},{status:503});if(req.headers.get('authorization')!==`Bearer ${process.env.AUTOMATION_SECRET}`)return Response.json({error:'Unauthorized'},{status:401});return Response.json({error:'Pause state storage is not configured.'},{status:501});}

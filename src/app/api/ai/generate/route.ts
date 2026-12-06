@@ -1,0 +1,9 @@
+import { z } from 'zod';
+const input=z.object({kind:z.enum(['caption','carousel','reel','strategy']).default('caption'),service:z.string().max(120).optional(),tone:z.enum(['Professional','Premium','Creative','Friendly','Minimal','Technical','Persuasive']).default('Professional'),language:z.enum(['English','Hindi','Nepali']).default('English'),brief:z.string().min(3).max(1200)});
+export async function POST(req:Request){
+ const data=input.safeParse(await req.json().catch(()=>null)); if(!data.success)return Response.json({error:'Invalid request',details:data.error.flatten()},{status:400});
+ if(!process.env.GROQ_API_KEY)return Response.json({error:'AI is not configured. Set GROQ_API_KEY to enable generation.'},{status:503});
+ const model=process.env.GROQ_MODEL||'llama-3.3-70b-versatile';
+ const prompt=`Create ${data.data.kind} for VOXX DIGITAL. Brand slogan: Beyond Code. Beyond Ordinary. Service: ${data.data.service||'unspecified'}. Brief: ${data.data.brief}. Tone: ${data.data.tone}. Language: ${data.data.language}. Return JSON with headline, caption, cta, hashtags (array), slides (array of {headline,body}). Do not invent customer testimonials, outcomes, prices or discounts.`;
+ try{const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{Authorization:`Bearer ${process.env.GROQ_API_KEY}`,'Content-Type':'application/json'},body:JSON.stringify({model,messages:[{role:'user',content:prompt}],response_format:{type:'json_object'},temperature:.7,max_tokens:1200}),signal:AbortSignal.timeout(30000)});if(!res.ok)return Response.json({error:`AI provider returned ${res.status}`},{status:502});const j=await res.json();const parsed=JSON.parse(j.choices?.[0]?.message?.content||'{}');return Response.json({model,result:parsed});}catch{return Response.json({error:'Generation failed. Check provider configuration and retry.'},{status:502});}
+}

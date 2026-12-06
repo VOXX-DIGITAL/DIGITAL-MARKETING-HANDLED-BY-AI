@@ -1,0 +1,14 @@
+name: Sync Instagram analytics
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 5 * * *'
+concurrency:
+  group: voxx-analytics
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo 'Analytics sync is disabled until official Meta insights access is connected.'

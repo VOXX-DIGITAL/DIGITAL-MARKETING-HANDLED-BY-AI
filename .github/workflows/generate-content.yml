@@ -1,0 +1,26 @@
+name: Generate and schedule next VOXX draft
+on:
+  workflow_dispatch:
+  schedule:
+    # 03:17 UTC = 08:47 Asia/Kolkata. GitHub may delay scheduled runs.
+    - cron: '17 3 * * *'
+concurrency:
+  group: voxx-content-drafts
+  cancel-in-progress: false
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Generate tomorrow's approval draft
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          AUTOMATION_SECRET: ${{ secrets.AUTOMATION_SECRET }}
+        run: |
+          test -n "$APP_URL" || { echo 'APP_URL secret is required'; exit 1; }
+          test -n "$AUTOMATION_SECRET" || { echo 'AUTOMATION_SECRET is required'; exit 1; }
+          curl --fail-with-body --silent --show-error --max-time 60 \
+            -X POST "$APP_URL/api/automation/generate" \
+            -H "Authorization: Bearer $AUTOMATION_SECRET" \
+            -H 'Content-Type: application/json' \
+            -d '{}'

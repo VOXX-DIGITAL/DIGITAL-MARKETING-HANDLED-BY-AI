@@ -1,0 +1,16 @@
+name: Health check
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check app endpoint
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+        run: |
+          test -n "$APP_URL" || { echo "APP_URL secret is required"; exit 1; }
+          curl --fail --silent --show-error "$APP_URL/api/health"

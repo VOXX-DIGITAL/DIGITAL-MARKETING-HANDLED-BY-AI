@@ -1,0 +1,38 @@
+name: Publish approved content
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: voxx-publishing
+  cancel-in-progress: false
+jobs:
+  publishing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Publish one due, approved post
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          AUTOMATION_SECRET: ${{ secrets.AUTOMATION_SECRET }}
+        run: |
+          test -n "$APP_URL" || { echo 'APP_URL secret is required'; exit 1; }
+          test -n "$AUTOMATION_SECRET" || { echo 'AUTOMATION_SECRET is required'; exit 1; }
+          curl --fail-with-body --silent --show-error --max-time 300 \
+            -X POST "$APP_URL/api/publish" \
+            -H "Authorization: Bearer $AUTOMATION_SECRET" \
+            -H 'Content-Type: application/json' \
+            -d '{}'
+*** Add File: work/VOXX-AI-MARKETING-ENGINE/.github/workflows/generate-reels.yml
+name: Generate reels
+on:
+  workflow_dispatch:
+concurrency:
+  group: voxx-reels
+  cancel-in-progress: false
+jobs:
+  reels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: echo 'FFmpeg rendering worker is not configured; no video rendered.'

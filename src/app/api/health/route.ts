@@ -1,0 +1,1 @@
+export async function GET(){return Response.json({status:'ok',integrations:{groq:Boolean(process.env.GROQ_API_KEY),supabase:Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL&&process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),instagram:Boolean(process.env.META_APP_ID&&process.env.META_APP_SECRET)},mode:process.env.GROQ_API_KEY?'live-ai':'demo'});}

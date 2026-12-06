@@ -1,0 +1,12 @@
+name: Generate reels
+on:
+  workflow_dispatch:
+concurrency:
+  group: voxx-reels
+  cancel-in-progress: false
+jobs:
+  reels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: echo 'FFmpeg rendering worker is not configured; no video rendered.'
