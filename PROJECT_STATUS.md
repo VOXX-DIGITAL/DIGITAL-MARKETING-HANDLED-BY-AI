@@ -20,6 +20,8 @@
 - [x] Authenticated automation settings endpoint; schedule endpoint persists owner-scoped publishing jobs with duplicate-key protection.
 - [x] Instagram API Unified Login code exchange, encrypted token persistence, owner-gated connect route, and safe callback-stage diagnostics.
 - [x] Integrations page reads the signed-in owner's saved Instagram account from Supabase and displays its live username and connection state.
+- [x] Content workspace creates a captioned post, uploads JPEG media to a private Supabase bucket, schedules it, and requires owner approval before queueing.
+- [x] Creative Studio exports JPEG posters for the Instagram publishing flow.
 - [x] Due-post publishing worker using official container/status/publish endpoints, emergency pause, approval gate, media requirement and daily limit.
 - [x] Approval action queues the approved scheduled post; integrations page provides a connect action and credential guide.
 - [x] Health check workflow and setup/security/architecture guides.
@@ -30,6 +32,7 @@
 - [ ] Validate Meta OAuth and publishing against the owner's configured Meta app and eligible test account; no live publish test has been performed.
 - [ ] Deploy the latest OAuth callback diagnostics and verify `TOKEN_ENCRYPTION_KEY` is valid base64 for exactly 32 random bytes.
 - [ ] Add automatic artwork attachment for autopilot mode; publisher currently requires a JPEG asset already attached to the post.
+- [ ] Apply `0004_scheduling_permissions.sql` in the connected Supabase project before using the new scheduling and media upload screens.
 - [ ] Carousel editor UI and persisted service catalog CRUD.
 - [ ] Visual poster editor, JPEG/PNG conversion, carousel ZIP/export and 15 distinct art-directed templates.
 - [ ] FFmpeg rendering worker and thumbnail preview.
