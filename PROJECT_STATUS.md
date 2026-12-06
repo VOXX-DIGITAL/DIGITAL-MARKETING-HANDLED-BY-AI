@@ -19,6 +19,7 @@
 - [x] Daily GitHub-triggered draft generation and next-day scheduling (Approval mode, owner/day idempotency, daily AI quota, pause check).
 - [x] Authenticated automation settings endpoint; schedule endpoint persists owner-scoped publishing jobs with duplicate-key protection.
 - [x] Instagram API Unified Login code exchange, encrypted token persistence, owner-gated connect route, and safe callback-stage diagnostics.
+- [x] Integrations page reads the signed-in owner's saved Instagram account from Supabase and displays its live username and connection state.
 - [x] Due-post publishing worker using official container/status/publish endpoints, emergency pause, approval gate, media requirement and daily limit.
 - [x] Approval action queues the approved scheduled post; integrations page provides a connect action and credential guide.
 - [x] Health check workflow and setup/security/architecture guides.
